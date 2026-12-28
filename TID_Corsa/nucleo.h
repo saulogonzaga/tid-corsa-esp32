@@ -53,6 +53,21 @@ struct Entradas {
   bool btEsq = false, btDir = false, btOk = false;  // true = apertado
 };
 
+// Diz se a lanterna esta acesa mesmo com o fio dimerizado, que pode vir pulsando.
+// Conta as leituras altas em janelas de 200 ms; uma ou duas isoladas sao ruido.
+class FiltroLanterna {
+ public:
+  bool passo(bool alta, uint32_t ms) {
+    if (alta && altas_ < 255) altas_++;
+    if (ms - inicio_ >= 200) { acesa_ = altas_ >= 3; altas_ = 0; inicio_ = ms; }
+    return acesa_;
+  }
+ private:
+  uint32_t inicio_ = 0;
+  uint8_t altas_ = 0;
+  bool acesa_ = false;
+};
+
 enum Tela : uint8_t { T_RELOGIO, T_TEMP, T_BATERIA, T_VIAGEM, T_VEL, T_CRONO, T_MANUT, N_TELAS };
 enum Alerta : uint8_t { A_SOBRECARGA, A_BATERIA, A_ALTERNADOR, A_VEL, A_GELO, A_DESCANSO, A_MANUT, N_ALERTAS };
 
