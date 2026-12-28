@@ -182,9 +182,9 @@ void loop() {
     tVolts = ms;
     volts = leVolts(PINO_BATERIA);
     ent.volts = volts < 3 ? NAN : volts;     // so USB, na bancada: sem leitura e sem alarme
-    float l = leVolts(PINO_LANTERNA);
-    ent.lanterna = ent.lanterna ? l > 4 : l > 7;
   }
+  static FiltroLanterna lanterna;            // le a cada volta, para nao perder os pulsos do dimmer
+  ent.lanterna = lanterna.passo(leVolts(PINO_LANTERNA) > LANTERNA_VOLTS, ms);
   if (ms - tRelogio >= 200 || !tRelogio) {
     static uint8_t falhas = 0;
     tRelogio = ms;
